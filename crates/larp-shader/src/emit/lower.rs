@@ -13830,7 +13830,6 @@ impl<'a> Lower<'a> {
     };
 
     float(self, r)
-}
             }
             "v_div_scale_f32" => {
                 // RDNA2 ISA: src0 = value to scale, src1 = denominator, src2 = numerator.
