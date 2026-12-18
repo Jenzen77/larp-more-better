@@ -13815,11 +13815,22 @@ impl<'a> Lower<'a> {
                 };
                 float(self, r)
             }
-            "v_fma_f32" | "v_fmaak_f32" | "v_fmamk_f32" => {
-                // shortcut: DXIL has no fused f32 multiply-add; FMad lets the driver fuse.
-                let (a, bb, cc) = (f(self, 0)?, f(self, 1)?, f(self, 2)?);
-                let r = self.fmad(a, bb, cc);
-                float(self, r)
+           "v_fma_f32" | "v_fmaak_f32" | "v_fmamk_f32" => {
+    let (a, bb, cc) = (f(self, 0)?, f(self, 1)?, f(self, 2)?);
+
+    let split_fma = std::env::var("LARP_FMA_SPLIT")
+        .map(|v| v != "0")
+        .unwrap_or(false);
+
+    let r = if split_fma {
+        let product = self.s.m.bin(c, Bin::Mul, a, bb);
+        self.s.m.bin(c, Bin::Add, product, cc)
+    } else {
+        self.fmad(a, bb, cc)
+    };
+
+    float(self, r)
+}
             }
             "v_div_scale_f32" => {
                 // RDNA2 ISA: src0 = value to scale, src1 = denominator, src2 = numerator.
