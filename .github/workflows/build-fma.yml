@@ -1,0 +1,35 @@
+
+name: Build FMA Shadow Fix
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - fma-shadow-fix
+
+jobs:
+  build:
+    runs-on: windows-2022
+
+    steps:
+      - name: Hent kildekoden
+        uses: actions/checkout@v4
+
+      - name: Installer Rust
+        uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.98.1"
+          targets: x86_64-pc-windows-msvc
+
+      - name: Kontroller shader-koden
+        run: cargo check --release -p larp
+
+      - name: Byg Windows EXE
+        run: cargo build --release -p larp
+
+      - name: Upload EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: larp-fma-shadow-fix
+          path: target/release/larp.exe
+          if-no-files-found: error
